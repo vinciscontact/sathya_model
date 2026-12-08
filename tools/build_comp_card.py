@@ -71,7 +71,7 @@ back = Image.new('RGB', (W, H), BG)
 d = ImageDraw.Draw(back)
 gap = 14
 gw = (W - 2 * pad - gap) // 2
-gh = 560
+gh = 470
 shots = [
     ('editorial-suit-container.webp', (0.45, 0.25)),
     ('tulia-facewash-smile.webp', (0.5, 0.3)),
@@ -90,24 +90,34 @@ d.text((W - pad, y0 + 22), 'Model & Actor', font=serif_i(40), fill=MUTED, anchor
 
 y1 = y0 + 118
 d.line((pad, y1, W - pad, y1), fill=(200, 199, 194), width=2)
-stats = [('HEIGHT', '176 cm', "5' 9\""), ('WEIGHT', '76 kg', '168 lb'), ('BASED IN', 'India', ''), ('FOCUS', 'Film', '& Acting')]
+# each row: (label, value, sub-value, column span)
+rows = [
+    [('HEIGHT', '176 cm', "5' 9\"", 1), ('WEIGHT', '76 kg', '168 lb', 1), ('SHOE', '9', '', 1), ('EYES', 'Black', '', 1)],
+    [('HAIR', 'Black', '', 1), ('LANGUAGES', 'Telugu  ·  Tamil  ·  English', '', 2), ('BASED IN', 'India', '', 1)],
+]
 cw = (W - 2 * pad) / 4
-for i, (label, v1, v2) in enumerate(stats):
-    x = pad + i * cw
-    spaced(d, (x, y1 + 26), label, sans_b(17), MUTED, tracking=4)
-    d.text((x, y1 + 58), v1, font=serif(48), fill=INK)
-    if v2:
-        d.text((x, y1 + 112), v2, font=serif(30), fill=MUTED)
-    if i:
-        d.line((x - 18, y1 + 22, x - 18, y1 + 150), fill=(200, 199, 194), width=2)
+row_h = [150, 116]
+yy = y1
+for r, row in enumerate(rows):
+    col = 0
+    for label, v1, v2, span in row:
+        x = pad + col * cw
+        spaced(d, (x, yy + 24), label, sans_b(17), MUTED, tracking=4)
+        d.text((x, yy + 54), v1, font=serif(44 if r == 0 else 38), fill=INK)
+        if v2:
+            d.text((x, yy + 104), v2, font=serif(28), fill=MUTED)
+        if col:
+            d.line((x - 18, yy + 20, x - 18, yy + row_h[r] - 14), fill=(200, 199, 194), width=2)
+        col += span
+    yy += row_h[r]
+    d.line((pad, yy, W - pad, yy), fill=(200, 199, 194), width=2)
 
-y2 = y1 + 176
-d.line((pad, y2, W - pad, y2), fill=(200, 199, 194), width=2)
+y2 = yy
 spaced(d, (pad, y2 + 28), 'EMAIL', sans_b(16), MUTED, tracking=4)
 d.text((pad, y2 + 54), 'dsathyanarayana2004@gmail.com', font=sans(27), fill=INK)
 spaced(d, (W - pad, y2 + 28), 'PHONE', sans_b(16), MUTED, tracking=4, anchor='r')
 d.text((W - pad, y2 + 54), '+91 90808 65593', font=sans(27), fill=INK, anchor='ra')
-d.text((W / 2, H - 46), 'sathyamodel.vercel.app', font=sans(20), fill=MUTED, anchor='ms')
+d.text((W / 2, H - 46), 'Instagram @sathya.inframe   ·   sathyamodel.vercel.app', font=sans(20), fill=MUTED, anchor='ms')
 
 front.save(OUT, 'PDF', resolution=200, save_all=True, append_images=[back])
 
