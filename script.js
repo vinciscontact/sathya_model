@@ -31,6 +31,8 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
+  // iOS: don't recalculate every trigger when the address bar shows/hides (stops layout jumps)
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   /* ---------- smooth scroll ---------- */
   if (window.Lenis) {
