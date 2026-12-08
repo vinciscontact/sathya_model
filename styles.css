@@ -532,3 +532,27 @@ body.menu-open { overflow: hidden; }
 }
 /* pause off-screen loops */
 .is-offscreen, .is-offscreen * { animation-play-state: paused !important; }
+
+.stat__alt { font-size: 15px !important; color: var(--muted); margin-top: 8px !important; letter-spacing: 0 !important; }
+
+/* ---------- comp card download ---------- */
+.compcard {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr; align-items: center; gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(50px, 7vw, 100px); padding: clamp(16px, 2vw, 28px); background: var(--paper);
+  border: 1px solid var(--line); transition: border-color .4s;
+}
+.compcard img { width: 100%; height: auto; box-shadow: 0 20px 50px -30px rgba(0,0,0,.4); transition: transform 1s var(--ease); }
+.compcard__text { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.compcard__title { font-size: clamp(28px, 3vw, 46px); line-height: 1.05; letter-spacing: -.015em; }
+.compcard__title em { color: var(--muted); }
+.compcard__btn {
+  width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--paper);
+  display: grid; place-items: center; transition: background .3s, transform .5s var(--ease);
+}
+.compcard__btn .ico { width: 22px; height: 22px; }
+@media (hover: hover) {
+  .compcard:hover { border-color: var(--ink); }
+  .compcard:hover img { transform: scale(1.02); }
+  .compcard:hover .compcard__btn { background: var(--tulia); transform: translateY(4px); }
+}
+@media (max-width: 760px) { .compcard { grid-template-columns: 1fr; } }
