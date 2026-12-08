@@ -35,7 +35,8 @@
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   /* ---------- smooth scroll ---------- */
-  if (window.Lenis) {
+  const isTouch = matchMedia('(hover: none), (pointer: coarse)').matches;
+  if (window.Lenis && !isTouch) {
     lenis = new Lenis({ lerp: 0.09 });
     lenis.stop();
     lenis.on('scroll', ScrollTrigger.update);
@@ -75,17 +76,17 @@
     .to('.cell__info, .cell__scroll', { opacity: 1, duration: .8, ease: 'power2.out' }, 4.1);
 
   /* hero parallax out */
-  gsap.to('.hero__media img', {
+  if (!isTouch) gsap.to('.hero__media img', {
     yPercent: 12, ease: 'none',
     scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
   });
-  ScrollTrigger.create({
+  if (!isTouch) {
+    const letters = $$('.hero .cell__letter');
+    ScrollTrigger.create({
       trigger: '.hero', start: 'top top', end: 'bottom top',
-      onUpdate: self => {
-        const p = self.progress;
-        $$('.hero .cell__letter').forEach((l, i) => (l.style.translate = `0 ${-p * (40 + i * 18)}px`));
-      }
-  });
+      onUpdate: self => letters.forEach((l, i) => (l.style.translate = `0 ${-self.progress * (40 + i * 18)}px`))
+    });
+  }
 
   /* ---------- about: word-by-word reveal ---------- */
   gsap.to('.js-words .w', {
@@ -173,13 +174,24 @@
     }, 70000 / 8);
     const tc = $('.js-tc');
     const t0 = performance.now();
-    (function tick() {
+    let tcTimer = null;
+    const pad = n => String(n).padStart(2, '0');
+    const drawTc = () => {
       const f = Math.floor((performance.now() - t0) / (1000 / 24));
-      const ff = f % 24, s = Math.floor(f / 24) % 60, m = Math.floor(f / 1440) % 60;
-      const p = n => String(n).padStart(2, '0');
-      if (tc) tc.textContent = `00:${p(m)}:${p(s)}:${p(ff)}`;
-      requestAnimationFrame(tick);
-    })();
+      if (tc) tc.textContent = `00:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => entries.forEach(en => {
+        en.target.classList.toggle('is-offscreen', !en.isIntersecting);
+        if (en.target.classList.contains('js-reel')) {
+          if (en.isIntersecting && !tcTimer) tcTimer = setInterval(drawTc, 1000 / 12);
+          if (!en.isIntersecting && tcTimer) { clearInterval(tcTimer); tcTimer = null; }
+        }
+      }), { rootMargin: '100px 0px' });
+      $$('.js-reel, .marquee, .hero').forEach(el => io.observe(el));
+    } else {
+      setInterval(drawTc, 1000 / 12);
+    }
 
     /* custom cursor */
     const cursor = $('.cursor');
